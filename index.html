@@ -1,274 +1,142 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfil Profissional - Tommy Design</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #00d2ff;
-            --secondary: #9d50bb;
-            --bg-dark: #0f0f0f;
-            --glass: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
-        }
-
-        /* Segurança e Reset */
-        * { user-select: none; -webkit-user-drag: none; box-sizing: border-box; }
-
-        body {
-            background-color: var(--bg-dark);
-            color: #fff;
-            font-family: 'Segoe UI', Roboto, sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-            overflow: hidden; /* Trava scroll até entrar */
-        }
-
-        /* Tela de Bloqueio */
-        #lock-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 10000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(25px);
-            transition: opacity 1s ease, visibility 1s;
-        }
-
-        /* Correntes do X */
-        .chain {
-            position: absolute;
-            width: 150%;
-            height: 60px;
-            background: linear-gradient(90deg, #333 0%, #666 25%, #222 50%, #666 75%, #333 100%);
-            border-top: 4px solid #111;
-            border-bottom: 4px solid #111;
-            box-shadow: 0 0 30px rgba(0,0,0,0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 1.2s cubic-bezier(0.7, 0, 0.3, 1);
-        }
-        /* Efeito de elos na corrente */
-        .chain::after {
-            content: "🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗🔗";
-            color: rgba(255,255,255,0.1);
-            font-size: 30px;
-            letter-spacing: 15px;
-            overflow: hidden;
-        }
-
-        .chain-1 { transform: rotate(45deg); }
-        .chain-2 { transform: rotate(-45deg); }
-
-        /* Estado Desbloqueado (Animação) */
-        .unlocked .chain-1 { transform: rotate(45deg) translateY(-100vh); }
-        .unlocked .chain-2 { transform: rotate(-45deg) translateY(100vh); }
-        .unlocked #lock-screen { opacity: 0; visibility: hidden; }
-        .unlocked body { overflow: auto; }
-
-        .enter-btn {
-            position: relative;
-            z-index: 10001;
-            padding: 20px 60px;
-            font-size: 1.5rem;
-            background: #000;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            border-radius: 50px;
-            cursor: pointer;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 5px;
-            box-shadow: 0 0 20px var(--primary);
-            transition: 0.3s;
-        }
-        .enter-btn:hover {
-            background: var(--primary);
-            color: #000;
-            box-shadow: 0 0 40px var(--primary);
-        }
-
-        /* Conteúdo Principal */
-        .bg-glow {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background-image: url('https://i.imgur.com/4kRbv63.gif');
-            background-size: cover; background-position: center; z-index: -2;
-        }
-
-        .container {
-            width: 100%; max-width: 1100px;
-            display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
-            background: rgba(26, 26, 26, 0.85); backdrop-filter: blur(15px);
-            padding: 40px; border-radius: 20px; border: 1px solid var(--glass-border);
-        }
-
-        .header-profile { position: relative; margin-bottom: 40px; }
-        .banner-top { width: 100%; height: 200px; border-radius: 15px; object-fit: cover; border: 1px solid var(--glass-border); }
-        .profile-pic { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--primary); position: absolute; bottom: -30px; left: 30px; object-fit: cover; box-shadow: 0 0 20px rgba(0, 210, 255, 0.4); }
-
-        .info { margin-top: 50px; padding-left: 10px; }
-        .info h1 { font-size: 2.5rem; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
-        .info .user-id { color: var(--primary); font-weight: bold; margin-top: 5px; font-size: 1.1rem; }
-
-        .glass-panel { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 15px; padding: 20px; margin-top: 25px; }
-
-        /* Player */
-        .player-controls { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
-        .progress-bar { flex-grow: 1; height: 5px; background: #333; border-radius: 5px; overflow: hidden; cursor: pointer; }
-        .progress { width: 0%; height: 100%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
-        .track-list { list-style: none; padding: 0; font-size: 0.85rem; max-height: 120px; overflow-y: auto; }
-        .track-item { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid var(--glass-border); cursor: pointer; }
-        .track-item.active { color: var(--primary); background: rgba(0, 210, 255, 0.1); font-weight: bold; }
-
-        /* Galeria */
-        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
-        .gallery-item { width: 100%; height: 120px; border-radius: 8px; object-fit: cover; cursor: zoom-in; transition: 0.3s; border: 1px solid var(--glass-border); }
-        .gallery-item:hover { transform: scale(1.05); border-color: var(--primary); }
-
-        /* Lightbox */
-        #lightbox { display: none; position: fixed; z-index: 10000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
-        #lightbox img { max-width: 90%; max-height: 90%; border-radius: 10px; border: 2px solid var(--primary); }
-
-        .btn { background: transparent; border: 1px solid var(--primary); color: #fff; padding: 10px 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; font-weight: bold; text-decoration: none; display: inline-block; text-align: center; }
-        .btn:hover { background: var(--primary); color: #000; }
-        h3 { border-left: 4px solid var(--primary); padding-left: 10px; text-transform: uppercase; font-size: 1.1rem; }
-
-        /* Alerta Segurança */
-        #security-alert { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--secondary); color: white; padding: 15px 30px; border-radius: 10px; transition: 0.5s; z-index: 99999; font-weight: bold; }
-
-        @media (max-width: 800px) { .container { grid-template-columns: 1fr; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil Profissional - Tommy Design</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+:root{--primary:#00d2ff;--secondary:#9d50bb;--bg-dark:#0f0f0f;--glass:rgba(255,255,255,.05);--glass-border:rgba(255,255,255,.1)}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-drag:none}
+body{min-height:100vh;background:var(--bg-dark);color:#fff;font-family:'Segoe UI',Roboto,sans-serif;overflow:hidden}
+button{font:inherit}
+/* Entrada */
+#lock-screen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,rgba(0,210,255,.10),transparent 38%),radial-gradient(ellipse at 80% 20%,rgba(157,80,187,.12),transparent 35%),#08090d;transition:opacity .9s ease,visibility .9s ease}
+#lock-screen:before,#lock-screen:after{content:"";position:absolute;width:150vw;height:1px;background:linear-gradient(90deg,transparent,var(--primary),rgba(157,80,187,.8),transparent);opacity:.45;transform:rotate(-28deg)}
+#lock-screen:after{transform:rotate(28deg);opacity:.25}
+.entry-orbit{position:absolute;width:min(72vw,520px);aspect-ratio:1;border:1px solid rgba(0,210,255,.18);border-radius:50%;box-shadow:0 0 80px rgba(0,210,255,.07),inset 0 0 60px rgba(157,80,187,.06);animation:orbit 18s linear infinite}
+.entry-orbit:before,.entry-orbit:after{content:"";position:absolute;inset:13%;border:1px solid rgba(157,80,187,.2);border-radius:50%}.entry-orbit:after{inset:27%;border-color:rgba(0,210,255,.2)}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.entry-content{position:relative;z-index:5;text-align:center;padding:25px}
+.entry-mark{width:94px;height:94px;margin:0 auto 30px;border:1px solid rgba(0,210,255,.65);border-radius:50%;display:grid;place-items:center;color:var(--primary);font-size:30px;box-shadow:0 0 30px rgba(0,210,255,.15),inset 0 0 25px rgba(0,210,255,.08)}
+.enter-btn{padding:16px 52px;border:1px solid var(--primary);border-radius:3px;background:rgba(0,210,255,.06);color:#fff;letter-spacing:7px;font-size:14px;font-weight:700;cursor:pointer;transition:.3s;box-shadow:0 0 22px rgba(0,210,255,.14)}
+.enter-btn:hover{background:var(--primary);color:#050609;box-shadow:0 0 35px rgba(0,210,255,.45);transform:translateY(-2px)}
+.entry-line{width:70px;height:1px;background:var(--secondary);margin:25px auto 0;opacity:.8}
+#lock-screen.unlocked{opacity:0;visibility:hidden;pointer-events:none}
+/* Fundo e layout */
+.bg-glow{position:fixed;inset:0;background:linear-gradient(rgba(8,9,13,.55),rgba(8,9,13,.82)),url('https://i.imgur.com/4kRbv63.gif') center/cover no-repeat;z-index:-2}
+.bg-glow:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(0,210,255,.12),transparent 32%),radial-gradient(circle at 85% 80%,rgba(157,80,187,.12),transparent 30%)}
+.page-shell{width:min(1180px,100%);margin:0 auto;padding:34px 22px;opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
+body.entered{overflow:auto}body.entered .page-shell{opacity:1;transform:none;pointer-events:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px;padding:0 4px}
+.brand{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#fff}.brand span{color:var(--primary)}
+.top-tag{font-size:10px;letter-spacing:2px;color:#aaa;border:1px solid var(--glass-border);padding:8px 12px;border-radius:30px}
+.layout{display:grid;grid-template-columns:350px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:rgba(15,16,21,.86);backdrop-filter:blur(18px);border:1px solid var(--glass-border);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.profile-panel{overflow:hidden}.cover{height:155px;position:relative;background:linear-gradient(135deg,rgba(0,210,255,.2),rgba(157,80,187,.18)),url('https://xatimg.com/image/H5NOBRt2Ff16.png') center/cover}.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,10,15,.8),transparent 75%)}
+.profile-body{padding:0 24px 25px}.profile-pic{width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid var(--primary);padding:4px;background:#101116;margin-top:-54px;position:relative;z-index:2;box-shadow:0 0 24px rgba(0,210,255,.22)}
+.profile-name{font-size:25px;letter-spacing:2px;text-transform:uppercase;margin-top:13px}.profile-role{font-size:12px;color:#aaa;margin-top:7px;line-height:1.6}.user-id{display:inline-block;color:var(--primary);font-size:11px;letter-spacing:1px;margin-top:12px;padding:7px 11px;border:1px solid rgba(0,210,255,.25);border-radius:20px}
+.section{padding:22px;margin-top:18px}.section-title{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;border-left:3px solid var(--primary);padding-left:10px;margin-bottom:18px}
+.player-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}.disc{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--primary);background:rgba(0,210,255,.08);border:1px solid rgba(0,210,255,.25)}.now-playing{font-size:12px;color:#fff;line-height:1.4;min-width:0}.now-playing small{display:block;color:#999;font-size:10px;margin-top:3px}
+.player-controls{display:flex;align-items:center;gap:16px;color:#ddd}.player-controls i{cursor:pointer;transition:.2s}.player-controls i:hover{color:var(--primary)}#playBtn{color:var(--primary)}.progress-wrap{height:4px;background:#333;border-radius:5px;flex:1;overflow:hidden;cursor:pointer}.progress{height:100%;width:0;background:var(--primary);box-shadow:0 0 9px var(--primary)}
+.track-list{list-style:none;margin-top:17px;max-height:145px;overflow:auto}.track-item{padding:10px 9px;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:#aaa;cursor:pointer;transition:.2s}.track-item:hover,.track-item.active{color:var(--primary);background:rgba(0,210,255,.06)}
+.right-column{display:grid;gap:18px}.hero-panel{padding:25px;min-height:190px;display:flex;align-items:flex-end;position:relative;overflow:hidden;background:linear-gradient(115deg,rgba(0,210,255,.09),rgba(157,80,187,.1)),rgba(15,16,21,.88)}.hero-panel:after{content:"T";position:absolute;right:35px;top:-38px;font-size:210px;font-weight:800;color:rgba(255,255,255,.025);line-height:1}.hero-copy{position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:4px;color:var(--primary);text-transform:uppercase;margin-bottom:12px}.hero-copy h2{font-size:clamp(24px,4vw,38px);letter-spacing:1px;text-transform:uppercase}.hero-copy p{font-size:12px;color:#aaa;margin-top:10px}
+.gallery-panel{padding:22px}.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gallery-item{width:100%;height:145px;object-fit:cover;border-radius:10px;border:1px solid var(--glass-border);cursor:zoom-in;transition:transform .25s,border-color .25s}.gallery-item:hover{transform:translateY(-3px);border-color:var(--primary)}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.bio-panel,.contact-panel{padding:22px}.bio-panel p{font-size:12px;color:#bbb;line-height:1.8}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:transparent;border:1px solid var(--primary);color:#fff;padding:11px 16px;border-radius:25px;text-decoration:none;font-size:10px;letter-spacing:1px;font-weight:700;transition:.25s}.btn:hover{background:var(--primary);color:#08090d}.contact-panel{display:flex;flex-direction:column;justify-content:space-between;gap:20px}.contact-panel p{font-size:12px;color:#aaa;line-height:1.7}
+.footer{text-align:center;color:#777;font-size:10px;letter-spacing:2px;padding:24px 0 5px}.footer span{color:var(--secondary)}
+#lightbox{display:none;position:fixed;inset:0;z-index:11000;background:rgba(0,0,0,.93);justify-content:center;align-items:center;padding:20px;cursor:zoom-out}#lightbox img{max-width:92vw;max-height:90vh;border-radius:12px;border:2px solid var(--primary);box-shadow:0 0 35px rgba(0,210,255,.2)}
+#security-alert{position:fixed;bottom:-100px;left:50%;transform:translateX(-50%);background:var(--secondary);color:#fff;padding:13px 22px;border-radius:9px;transition:bottom .35s;z-index:12000;font-size:12px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.4);white-space:nowrap}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.profile-panel{max-width:none}.page-shell{padding:20px 14px}.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.topbar{align-items:flex-start}.top-tag{font-size:8px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gallery-item{height:125px}.hero-panel{min-height:155px;padding:20px}.profile-body{padding-left:18px;padding-right:18px}.section,.gallery-panel,.bio-panel,.contact-panel{padding:18px}.entry-orbit{width:88vw}}
+</style>
 </head>
 <body>
-
-    <div id="lock-screen">
-        <div class="chain chain-1"></div>
-        <div class="chain chain-2"></div>
-        <button class="enter-btn" onclick="unlock()">Entrar</button>
-    </div>
-
-    <div class="bg-glow"></div>
-
-    <div class="container">
-        <div class="left-col">
-            <div class="header-profile">
-                <img src="https://xatimg.com/image/H5NOBRt2Ff16.png" alt="Banner" class="banner-top">
-                <img src="https://i.imgur.com/0h6IQIZ.jpeg" alt="Perfil" class="profile-pic">
-            </div>
-            <div class="info">
-                <h1>Name </h1>
-                <div class="user-id">ID: 123456</div>
-                <p>Designer Digital • Desenvolvedor Front-end • Mente Criativa</p>
-            </div>
-
-            <div class="glass-panel">
-                <h3>Reprodutor de Música</h3>
-                <div class="player-controls">
-                    <i class="fas fa-step-backward" id="prevBtn" style="cursor:pointer"></i>
-                    <i class="fas fa-play-circle fa-2x" id="playBtn" style="cursor:pointer"></i>
-                    <i class="fas fa-step-forward" id="nextBtn" style="cursor:pointer"></i>
-                    <div class="progress-bar"><div class="progress" id="progressLine"></div></div>
-                    <i class="fas fa-volume-down" id="volDown" style="cursor:pointer"></i>
-                    <i class="fas fa-volume-up" id="volUp" style="cursor:pointer"></i>
-                </div>
-                <div class="track-list" id="playlistItems"></div>
-            </div>
+<div id="lock-screen">
+  <div class="entry-orbit"></div>
+  <div class="entry-content">
+    <div class="entry-mark"><i class="fa-solid fa-bolt"></i></div>
+    <button class="enter-btn" id="enterBtn" onclick="unlock()">ENTER</button>
+    <div class="entry-line"></div>
+  </div>
+</div>
+<div class="bg-glow"></div>
+<main class="page-shell">
+  <header class="topbar"><div class="brand">TOMMY <span>DESIGN</span></div><div class="top-tag">DIGITAL PROFILE</div></header>
+  <div class="layout">
+    <aside class="panel profile-panel">
+      <div class="cover"></div>
+      <div class="profile-body">
+        <img src="https://i.imgur.com/0h6IQIZ.jpeg" alt="Foto de perfil" class="profile-pic">
+        <h1 class="profile-name">Name</h1>
+        <p class="profile-role">Designer Digital • Desenvolvedor Front-end<br>Mente Criativa</p>
+        <span class="user-id">ID: 123456</span>
+      </div>
+      <section class="panel section" style="margin:0;border-radius:0 0 18px 18px;border-left:0;border-right:0;border-bottom:0">
+        <h3 class="section-title">Reprodutor de música</h3>
+        <div class="player-head"><div class="disc"><i class="fa-solid fa-music"></i></div><div class="now-playing" id="trackTitle">Avicii - Without You<small>TOCANDO AGORA</small></div></div>
+        <div class="player-controls">
+          <i class="fas fa-step-backward" id="prevBtn" aria-label="Anterior"></i>
+          <i class="fas fa-play-circle fa-2x" id="playBtn" aria-label="Reproduzir"></i>
+          <i class="fas fa-step-forward" id="nextBtn" aria-label="Próxima"></i>
+          <div class="progress-wrap" id="progressWrap"><div class="progress" id="progressLine"></div></div>
+          <i class="fas fa-volume-down" id="volDown" aria-label="Diminuir volume"></i>
+          <i class="fas fa-volume-up" id="volUp" aria-label="Aumentar volume"></i>
         </div>
-
-        <div class="right-col">
-            <h3>Galeria de Fotos</h3>
-            <div class="gallery-grid">
-                <img src="https://i.imgur.com/YDKnxJi.jpeg" class="gallery-item" onclick="openLightbox(this.src)">
-                <img src="https://i.imgur.com/LSZOs8Q.jpeg" class="gallery-item" onclick="openLightbox(this.src)">
-                <img src="https://i.imgur.com/BGULIuI.jpeg" class="gallery-item" onclick="openLightbox(this.src)">
-                <img src="https://i.imgur.com/HCn75BA.jpeg" class="gallery-item" onclick="openLightbox(this.src)">
-                <img src="https://i.imgur.com/QvXRzEF.jpeg" class="gallery-item" onclick="openLightbox(this.src)">
-                <img src="https://i.imgur.com/0h6IQIZ.jpeg" class="gallery-item" onclick="openLightbox(this.src)">
-            </div>
-            <div class="glass-panel">
-                <h3>Biografia</h3>
-                <p style="font-size: 0.85rem; color: #ccc;">Especialista em criação de conteúdo customizado para plataformas digitais. Focado em UI/UX com estética futurista.</p>
-                <a href="https://xat.com/trade" target="_blank" class="btn" style="width: 100%;">ENTRE EM CONTATO</a>
-            </div>
+        <ul class="track-list" id="playlistItems"></ul>
+      </section>
+    </aside>
+    <section class="right-column">
+      <div class="panel hero-panel"><div class="hero-copy"><div class="eyebrow">WELCOME TO MY SPACE</div><h2>Design &amp; Creativity</h2><p>Ideias que ganham vida através do design.</p></div></div>
+      <section class="panel gallery-panel">
+        <h3 class="section-title">Galeria de fotos</h3>
+        <div class="gallery-grid">
+          <img src="https://i.imgur.com/YDKnxJi.jpeg" alt="Foto 1" class="gallery-item" onclick="openLightbox(this.src)">
+          <img src="https://i.imgur.com/LSZOs8Q.jpeg" alt="Foto 2" class="gallery-item" onclick="openLightbox(this.src)">
+          <img src="https://i.imgur.com/BGULIuI.jpeg" alt="Foto 3" class="gallery-item" onclick="openLightbox(this.src)">
+          <img src="https://i.imgur.com/HCn75BA.jpeg" alt="Foto 4" class="gallery-item" onclick="openLightbox(this.src)">
+          <img src="https://i.imgur.com/QvXRzEF.jpeg" alt="Foto 5" class="gallery-item" onclick="openLightbox(this.src)">
+          <img src="https://i.imgur.com/0h6IQIZ.jpeg" alt="Foto 6" class="gallery-item" onclick="openLightbox(this.src)">
         </div>
-    </div>
-
-    <div id="lightbox" onclick="this.style.display='none'"><img src="" id="lightboxImg"></div>
-    <div id="security-alert">Copyright - Acesso Proibido</div>
-
-    <script>
-        const playlist = [
-            { name: "Abraham-Mateo - BAI LALA", url: "https://www.dropbox.com/scl/fi/gw8940zfvm60ul7malxox/Abraham-Mateo-BAI-LALA.mp3?rlkey=puytwnkxllb6tmz35htfr8tmh&st=ud55ktgf&raw=1" },
-            { name: "Alex Warren - Ordinary", url: "https://www.dropbox.com/scl/fi/lpcx92wv63wzcm6z56l7q/Alex-Warren-Ordinary.mp3?rlkey=pdxjo778t66ecrja08pfyij6k&st=zb53k17t&raw=1" },
-            { name: "Eminem - You dont know", url: "https://www.dropbox.com/scl/fi/4y0lc0fi24e9yavn17psv/Eminem-you-dont-know.mp3.mp3?rlkey=zicb6spgqe3pv0gqnz3xc24zo&st=wy1w0icm&raw=1" },
-            { name: "The Sound of Silence – Rising", url: "https://www.dropbox.com/scl/fi/2y9zhx5zjsdxg3zljc2f9/sound-of-silence.mp3.mp3?rlkey=88zg0td3loy40uxmcm9rnk1jt&st=qty8093e&raw=1" },
-            { name: "Desireless - Voyage Voyage", url: "https://www.dropbox.com/scl/fi/cqqhzkv1ll1p09z7qgylp/Desireless-voyage-voyage.mp3.mp3?rlkey=hscvkehw7n7vvgi2im4rwhom7&st=2ldonj76&raw=1" }
-        ];
-
-        let currentTrackIndex = 0;
-        let audio = new Audio(playlist[currentTrackIndex].url);
-        const playBtn = document.getElementById('playBtn');
-
-        // Render playlist
-        playlist.forEach((track, i) => {
-            const div = document.createElement('div');
-            div.className = `track-item ${i === 0 ? 'active' : ''}`;
-            div.innerHTML = `<span>${i+1}. ${track.name}</span>`;
-            div.onclick = () => loadTrack(i);
-            document.getElementById('playlistItems').appendChild(div);
-        });
-
-        function loadTrack(i) {
-            audio.pause();
-            currentTrackIndex = i;
-            audio = new Audio(playlist[i].url);
-            audio.play();
-            updateUI();
-            setupEvents();
-        }
-
-        function setupEvents() {
-            audio.ontimeupdate = () => document.getElementById('progressLine').style.width = (audio.currentTime/audio.duration*100)+'%';
-            audio.onended = () => loadTrack((currentTrackIndex + 1) % playlist.length);
-        }
-
-        function unlock() {
-            document.body.classList.add('unlocked');
-            audio.play(); // Começa a música ao entrar
-            playBtn.classList.replace('fa-play-circle', 'fa-pause-circle');
-            setupEvents();
-        }
-
-        playBtn.onclick = () => {
-            if(audio.paused) { audio.play(); playBtn.classList.replace('fa-play-circle', 'fa-pause-circle'); }
-            else { audio.pause(); playBtn.classList.replace('fa-pause-circle', 'fa-play-circle'); }
-        };
-
-        document.getElementById('volDown').onclick = () => audio.volume = Math.max(0, audio.volume - 0.1);
-        document.getElementById('volUp').onclick = () => audio.volume = Math.min(1, audio.volume + 0.1);
-        document.getElementById('nextBtn').onclick = () => loadTrack((currentTrackIndex + 1) % playlist.length);
-        document.getElementById('prevBtn').onclick = () => loadTrack((currentTrackIndex - 1 + playlist.length) % playlist.length);
-
-        function updateUI() {
-            document.querySelectorAll('.track-item').forEach((el, i) => el.classList.toggle('active', i === currentTrackIndex));
-            playBtn.classList.replace('fa-play-circle', 'fa-pause-circle');
-        }
-
-        function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').style.display = 'flex'; }
-
-        // Segurança Rigorosa
-        const alertBox = document.getElementById('security-alert');
-        function showAlert() { alertBox.style.bottom = '30px'; setTimeout(() => alertBox.style.bottom = '-100px', 2000); }
-        document.addEventListener('contextmenu', e => { e.preventDefault(); showAlert(); });
-        document.addEventListener('keydown', e => { if(e.ctrlKey && (e.key === 'u' || e.key === 's') || e.key === 'F12') { e.preventDefault(); showAlert(); } });
-    </script>
+      </section>
+      <div class="bottom-grid">
+        <section class="panel bio-panel"><h3 class="section-title">Biografia</h3><p>Especialista em criação de conteúdo customizado para plataformas digitais. Focado em UI/UX com estética futurista.</p></section>
+        <section class="panel contact-panel"><div><h3 class="section-title">Contato</h3><p>Vamos criar algo incrível juntos.</p></div><a href="https://xat.com/trade" target="_blank" rel="noopener noreferrer" class="btn">ENTRE EM CONTATO <i class="fa-solid fa-arrow-up-right-from-square"></i></a></section>
+      </div>
+    </section>
+  </div>
+  <footer class="footer">DESIGNED BY <span>TOMMY</span></footer>
+</main>
+<div id="lightbox" onclick="closeLightbox()"><img src="" id="lightboxImg" alt="Imagem ampliada"></div>
+<div id="security-alert">Copyright - Acesso Proibido</div>
+<script>
+const playlist=[
+ {name:"Avicii - Without You (Sound Rush Hardstyle Bootleg",url:"https://www.dropbox.com/scl/fi/aegixxxxvyy4io0nbkky4/Avicii-Without-You-Sound-Rush-Hardstyle-Bootleg-MP3_128K.mp3?rlkey=cdz4nel7sd6yei8r3b4nm8r58&st=2ldonj76&raw=1"},
+ {name:"Billie Eilish - Bad Guy (Tiesto Remix)",url:"https://www.dropbox.com/scl/fi/5egzcbhoow3h4u0csxp5s/Billie-Eilish-Bad-Guy-Ti-sto-Remix.mp3?rlkey=2p7vsfo6lv8oxmis7iv1nih2f&st=2ldonj76&raw=1"}
+];
+let currentTrackIndex=0;
+const audio=new Audio();audio.preload='none';audio.volume=.8;
+const playBtn=document.getElementById('playBtn');
+const playlistItems=document.getElementById('playlistItems');
+function renderPlaylist(){playlistItems.innerHTML='';playlist.forEach((track,i)=>{const li=document.createElement('li');li.className='track-item'+(i===currentTrackIndex?' active':'');li.textContent=(i+1)+'. '+track.name;li.addEventListener('click',()=>loadTrack(i,true));playlistItems.appendChild(li)});document.getElementById('trackTitle').innerHTML='';document.getElementById('trackTitle').append(document.createTextNode(playlist[currentTrackIndex].name));const small=document.createElement('small');small.textContent='PLAYER PREMIUM';document.getElementById('trackTitle').appendChild(small)}
+function setPlayIcon(playing){playBtn.classList.toggle('fa-pause-circle',playing);playBtn.classList.toggle('fa-play-circle',!playing)}
+async function playCurrent(){try{await audio.play();setPlayIcon(true)}catch(e){setPlayIcon(false)}}
+function loadTrack(i,autoplay=false){currentTrackIndex=(i+playlist.length)%playlist.length;audio.pause();audio.src=playlist[currentTrackIndex].url;audio.load();renderPlaylist();document.getElementById('progressLine').style.width='0%';setPlayIcon(false);if(autoplay)playCurrent()}
+function unlock(){document.body.classList.add('entered');document.getElementById('lock-screen').classList.add('unlocked');if(!audio.src)loadTrack(0,false);playCurrent()}
+playBtn.addEventListener('click',()=>{if(audio.paused)playCurrent();else{audio.pause();setPlayIcon(false)}});
+document.getElementById('nextBtn').addEventListener('click',()=>loadTrack(currentTrackIndex+1,true));
+document.getElementById('prevBtn').addEventListener('click',()=>loadTrack(currentTrackIndex-1,true));
+document.getElementById('volDown').addEventListener('click',()=>audio.volume=Math.max(0,audio.volume-.1));
+document.getElementById('volUp').addEventListener('click',()=>audio.volume=Math.min(1,audio.volume+.1));
+audio.addEventListener('timeupdate',()=>{const pct=audio.duration?audio.currentTime/audio.duration*100:0;document.getElementById('progressLine').style.width=pct+'%'});
+audio.addEventListener('ended',()=>loadTrack(currentTrackIndex+1,true));
+audio.addEventListener('play',()=>setPlayIcon(true));audio.addEventListener('pause',()=>setPlayIcon(false));
+document.getElementById('progressWrap').addEventListener('click',e=>{if(!audio.duration)return;const r=e.currentTarget.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration});
+renderPlaylist();
+function openLightbox(src){document.getElementById('lightboxImg').src=src;document.getElementById('lightbox').style.display='flex'}
+function closeLightbox(){document.getElementById('lightbox').style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='u'){e.preventDefault();showAlert()}if(e.key==='F12'){e.preventDefault();showAlert()}});
+document.addEventListener('contextmenu',e=>{e.preventDefault();showAlert()});
+let alertTimer;function showAlert(){const box=document.getElementById('security-alert');box.style.bottom='25px';clearTimeout(alertTimer);alertTimer=setTimeout(()=>box.style.bottom='-100px',1800)}
+</script>
 </body>
 </html>
